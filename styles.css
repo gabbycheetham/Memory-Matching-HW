@@ -52,3 +52,17 @@ body {
     font-size: 18px;
     cursor: pointer;
 }
+
+/*This is for the confetti lol. This part was AI generated for fun! */
+.confetti-piece {
+    position: fixed;
+    top: 0;
+    pointer-events: none;
+    animation: fall 3s linear forwards;
+}
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}

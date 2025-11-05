@@ -23,8 +23,31 @@ let lockBoard = false;
 */
 function initGame() {
     // Write your code here
+    //resetting the variables
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
 
-    document.getElementById('restart-btn').addEventListener('click', initGame);
+    //clear the game board
+    const gameBoard = document.getElementById('game-board');
+    gameBoard.innerHTML = '';
+
+    //using the shufflearray function, create the pairs and shuffle them around
+    cards = [...symbols, ...symbols];
+    shuffleArray(cards);
+
+    //append card elements to the game board
+    cards.forEach(symbol => {
+        const cardElement = createCard(symbol);
+        gameBoard.appendChild(cardElement);
+    });
+
+    //restart button
+    const restartBtn = document.getElementById('restart-btn');
+    if (restartBtn) {
+        restartBtn.replaceWith(restartBtn.cloneNode(true)); 
+        document.getElementById('restart-btn').addEventListener('click', initGame);
+    }
 }
 
 /*
@@ -33,7 +56,12 @@ function initGame() {
     Also make sure to add the event listener with the 'flipCard' function
 */
 function createCard(symbol) {
-    // Write your code here
+    const card = document.createElement('div');
+    card.classList.add('card');
+    card.dataset.symbol = symbol;
+    card.textContent = ''; //the card showing nothing when faced down
+    card.addEventListener('click', () => flipCard(card));
+    return card;
 }
 
 /*
@@ -47,7 +75,17 @@ function createCard(symbol) {
 function flipCard(card) {
     // If the board is supposed to be locked or you picked the same card you already picked
     if (lockBoard || card === firstCard) return;
-    // Write your code here
+    card.classList.add('flipped'); //flipped class
+    card.textContent = card.dataset.symbol;
+
+    if (!firstCard) { //this sets the first card selected if there isnt one
+        firstCard = card;
+        return;
+    }
+
+    secondCard = card; //this is for the second
+
+    checkForMatch(); //checks to see if they are the same emoji
 }
 
 /* 
@@ -56,7 +94,14 @@ function flipCard(card) {
     Otherwise, you should unflip the card and continue playing normally.
 */
 function checkForMatch() {
-    // Write your code here
+    if (!firstCard || !secondCard) return;
+
+    const isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
+    if (isMatch) {
+        disableCards(); //if its a match
+    } else {
+        unflipCards(); //will face the cards back down using the function created below
+    }
 }
 
 /* 
@@ -65,9 +110,57 @@ function checkForMatch() {
     to reset the firstCard, secondCard, and lockBoard variables. (That's been written for you already)
 */
 function disableCards() {
-    // Write your code here
+    //adding the matched class to the cards
+    firstCard.classList.add('matched');
+    secondCard.classList.add('matched');
+
+    //disabled thier click feature
+    firstCard.replaceWith(firstCard.cloneNode(true));
+    secondCard.replaceWith(secondCard.cloneNode(true));
+
+    resetBoard();
+
+    checkForWin();
 }
- 
+
+//I wanted to try adding a fun message if you match all of the cards and win the game. Using (the help from) chat GPT, I added this
+
+function checkForWin() {
+    const cards = document.querySelectorAll('.card');
+    const allMatched = Array.from(cards).every(card => card.classList.contains('matched'));
+
+    if (allMatched) {
+        setTimeout(() => {
+            alert("🎉 You Win!!!!!!! Yayyyy!!! 🎉");
+            startConfetti();
+            setTimeout(() => {
+                stopConfetti();
+                initGame();
+            }, 3000);
+        }, 300);
+    }
+}
+
+function startConfetti() {
+    const confettiContainer = document.createElement('div');
+    confettiContainer.id = 'confetti-container';
+    document.body.appendChild(confettiContainer);
+
+    const emojis = ['🎉','⭐️','🌈','💥','✨'];
+
+    for (let i = 0; i < 30; i++) { 
+        const piece = document.createElement('div');
+        piece.classList.add('confetti-piece');
+        piece.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.fontSize = (15 + Math.random() * 15) + 'px';
+        confettiContainer.appendChild(piece);
+    }
+}
+function stopConfetti() {
+    const container = document.getElementById('confetti-container');
+    if (container) container.remove();
+}
 /* ---------------------  Everything under has already been done for you -------------------------- */
 
 function unflipCards() {
